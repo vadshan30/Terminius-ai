@@ -27,6 +27,39 @@ class SheetsService:
             console.print(f"[bold red]Error creating sheet: {e}[/bold red]")
             return None
 
+    def smart_create_sheet(self, prompt):
+        """Creates a spreadsheet using AI generator for data and headers."""
+        from ai.generator import AIGenerator
+        try:
+            # First, derive a short title from the prompt
+            title_words = prompt.split()[:5]
+            title = " ".join(title_words).title()
+            
+            console.print(f"[cyan]🧠 AI Generating Sheet: '{title}'...[/cyan]")
+            spreadsheet_body = {'properties': {'title': title}}
+            spreadsheet = self.service.spreadsheets().create(body=spreadsheet_body, fields='spreadsheetId').execute()
+            sheet_id = spreadsheet.get('spreadsheetId')
+            console.print(f"[green]Sheet Created! ID: {sheet_id}[/green]")
+            
+            generator = AIGenerator()
+            data = generator.generate_sheet_data(prompt)
+            
+            if data:
+                body = {'values': data}
+                range_name = f"Sheet1!A1"
+                self.service.spreadsheets().values().update(
+                    spreadsheetId=sheet_id, range=range_name,
+                    valueInputOption="USER_ENTERED", body=body).execute()
+                
+                # Format headers
+                self._format_header(sheet_id)
+                console.print(f"[green]Smart data populated in Sheet {sheet_id}[/green]")
+                
+            return sheet_id
+        except Exception as e:
+            console.print(f"[bold red]Error in smart sheet creation: {e}[/bold red]")
+            return None
+
     def _insert_starter_data(self, sheet_id, sheet_name):
         """Inserts headers and example rows based on the sheet name."""
         name_lower = sheet_name.lower()

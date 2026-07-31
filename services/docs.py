@@ -27,6 +27,56 @@ class DocsService:
             console.print(f"[bold red]Error creating document: {e}[/bold red]")
             return None
 
+    def smart_create_document(self, prompt):
+        """Creates a document using AI generator for content."""
+        from ai.generator import AIGenerator
+        try:
+            # First, derive a short title from the prompt
+            title_words = prompt.split()[:5]
+            title = " ".join(title_words).title()
+            
+            console.print(f"[cyan]🧠 AI Generating Document: '{title}'...[/cyan]")
+            body = {'title': title}
+            doc = self.service.documents().create(body=body).execute()
+            doc_id = doc.get('documentId')
+            console.print(f"[green]Document Created! ID: {doc_id}[/green]")
+            
+            generator = AIGenerator()
+            content = generator.generate_doc_content(prompt)
+            
+            if content:
+                self.write_text(doc_id, content)
+                # optionally format headers by looking for uppercase lines
+                self._format_smart_content(doc_id, content)
+                
+            return doc_id
+        except Exception as e:
+            console.print(f"[bold red]Error in smart doc creation: {e}[/bold red]")
+            return None
+
+    def _format_smart_content(self, doc_id, content):
+        """Basic formatting for AI generated content."""
+        # Simple formatting: find lines that are ALL CAPS and make them bold/H2
+        lines = content.split('\n')
+        requests = []
+        current_index = 1
+        
+        # Note: writing text writes from index 1.
+        # We need to find indices to format.
+        # This is a bit complex since write_text just dumped it all at once at index 1.
+        # For simplicity, we just format the first line as a title.
+        requests.append({
+            'updateTextStyle': {
+                'range': {'startIndex': 1, 'endIndex': len(lines[0]) + 1},
+                'textStyle': {'bold': True, 'fontSize': {'magnitude': 18, 'unit': 'PT'}},
+                'fields': 'bold,fontSize'
+            }
+        })
+        try:
+            self.service.documents().batchUpdate(documentId=doc_id, body={'requests': requests}).execute()
+        except Exception:
+            pass
+
     def _insert_starter_content(self, doc_id, document_name):
         """Generates and inserts structured content based on the document name."""
         keywords = ["project", "plan", "proposal", "report", "strategy"]

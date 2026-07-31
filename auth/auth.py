@@ -42,15 +42,27 @@ class GoogleAuth:
                 console.print(f"[red]Error loading token.json: {e}[/red]")
                 self.creds = None
 
+        token_changed = False
+        
         # If there are no (valid) credentials available, let the user log in.
         if not self.creds or not self.creds.valid:
             if self.creds and self.creds.expired and self.creds.refresh_token:
-                try:
-                    console.print("[yellow]Refreshing expired token...[/yellow]")
-                    self.creds.refresh(Request())
-                except Exception as e:
-                     console.print(f"[red]Error refreshing token: {e}. Re-authenticating...[/red]")
-                     self.creds = None
+                # Retry logic for token refresh to handle transient network/SSL errors
+                import time
+                max_retries = 3
+                for attempt in range(max_retries):
+                    try:
+                        console.print(f"[yellow]Refreshing expired token (Attempt {attempt+1}/{max_retries})...[/yellow]")
+                        self.creds.refresh(Request())
+                        token_changed = True
+                        break  # Success, exit loop
+                    except Exception as e:
+                        if attempt < max_retries - 1:
+                            console.print(f"[red]Refresh failed: {e}. Retrying in 2s...[/red]")
+                            time.sleep(2)
+                        else:
+                            console.print(f"[red]Error refreshing token after {max_retries} attempts: {e}. Re-authenticating...[/red]")
+                            self.creds = None
             
             if not self.creds:
                 if not os.path.exists(self.credentials_path):
@@ -65,14 +77,16 @@ class GoogleAuth:
                         self.credentials_path, SCOPES)
                     # Use a fixed port to avoid random port assignment issues
                     self.creds = flow.run_local_server(port=8080, open_browser=True)
+                    token_changed = True
                 except Exception as e:
                     console.print(f"[bold red]Authentication failed: {e}[/bold red]")
                     return None
 
-            # Save the credentials for the next run
-            with open(self.token_path, 'w') as token:
-                token.write(self.creds.to_json())
-                console.print("[green]Token saved to 'token.json'[/green]")
+            # Save the credentials only if changed to avoid unnecessary disk I/O
+            if token_changed:
+                with open(self.token_path, 'w') as token:
+                    token.write(self.creds.to_json())
+                    # Minimal output for performance, don't spam terminal
 
         return self.creds
 

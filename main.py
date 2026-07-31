@@ -14,6 +14,7 @@ from services.workflow import WorkflowService
 from services.briefing import BriefingService
 from services.smart import SmartService
 from ai.parser import AIParser
+from ai.chatbot import ChatbotEngine
 from utils.formatter import Formatter
 from ui.theme import Theme
 
@@ -106,7 +107,6 @@ def drive(
     else:
         console.print(f"[red]Unknown action: {action}[/red]")
 
-@app.command()
 def execute_intent(creds, result):
     """
     Executes the command based on the parsed result.
@@ -150,11 +150,22 @@ def execute_intent(creds, result):
                 Formatter.print_error("Missing event details (e.g., 'tomorrow at 5pm').")
         
         elif action == "plan":
-             with console.status("[bold green]Creating Daily Plan...[/bold green]", spinner="dots"):
+            with console.status("[bold green]Creating Daily Plan...[/bold green]", spinner="dots"):
                 service = CalendarService(creds)
-                plan = service.get_daily_plan()
+                
+                # Determine target date from argument
+                import datetime
+                target_date = datetime.datetime.now(datetime.timezone.utc)
+                if argument and "tomorrow" in argument.lower():
+                    target_date += datetime.timedelta(days=1)
+                elif argument and "today" in argument.lower():
+                    pass # Keep today
+                else:
+                    target_date += datetime.timedelta(days=1) # Default to tomorrow
+                    
+                plan = service.get_daily_plan(target_date)
             
-             if plan:
+            if plan:
                 Formatter.print_panel(f"Date: {plan['date']}\n\n[bold]Agenda:[/bold]", title="Daily Planner", style="cyan")
                 if plan['events']:
                     Formatter.print_table("Schedule", ["Time", "Event"], 
@@ -162,6 +173,30 @@ def execute_intent(creds, result):
                 else:
                     console.print("[italic]No events scheduled. Full free day![/italic]")
                 console.print(Panel("\n".join(plan['free_slots']), title="Suggested Focus Blocks", border_style="green"))
+
+        elif action == "find_free_time":
+            if argument:
+                CalendarService(creds).find_free_time(argument)
+            else:
+                Formatter.print_error("Missing date reference.")
+                
+        elif action == "cancel":
+            if argument:
+                CalendarService(creds).cancel_event(argument)
+            else:
+                Formatter.print_error("Missing event details to cancel.")
+                
+        elif action == "reschedule":
+            if argument:
+                CalendarService(creds).reschedule_event(argument)
+            else:
+                Formatter.print_error("Missing details to reschedule.")
+                
+        elif action == "create_recurring":
+            if argument:
+                CalendarService(creds).create_recurring_event(argument)
+            else:
+                Formatter.print_error("Missing recurring details.")
 
     elif service_name == "scheduler":
         service = SchedulerService(creds)
@@ -219,6 +254,30 @@ def execute_intent(creds, result):
                                       [[m["From"], m["Subject"], m["ID"]] for m in messages])
             else:
                 Formatter.print_panel("No emails found.", title="Gmail", style="yellow")
+                
+        elif action == "draft":
+            if argument:
+                service.draft_email(argument)
+            else:
+                Formatter.print_error("Missing email topic.")
+                
+        elif action == "find":
+            if argument:
+                service.find_emails(argument)
+            else:
+                Formatter.print_error("Missing search query.")
+                
+        elif action == "archive":
+            if argument:
+                service.archive_emails(argument)
+            else:
+                Formatter.print_error("Missing archive query.")
+                
+        elif action == "reply":
+            if argument:
+                service.reply_to_latest(argument)
+            else:
+                Formatter.print_error("Missing reply context.")
 
     elif service_name == "docs":
         service = DocsService(creds)
@@ -242,6 +301,18 @@ def execute_intent(creds, result):
             else:
                 Formatter.print_error("Missing document title.")
 
+        elif action == "smart_create":
+            if argument:
+                with console.status(f"[bold green]AI Generating Document...[/bold green]", spinner="dots"):
+                    doc_id = service.smart_create_document(argument)
+                if doc_id:
+                    url = f"https://docs.google.com/document/d/{doc_id}/edit"
+                    Formatter.print_success(f"Smart Document Created")
+                    console.print(f"[link={url}][bold blue]👉 Open Document[/bold blue][/link]")
+                    webbrowser.open(url)
+            else:
+                Formatter.print_error("Missing topic.")
+
     elif service_name == "sheets":
         service = SheetsService(creds)
         if action == "create":
@@ -255,6 +326,18 @@ def execute_intent(creds, result):
                    webbrowser.open(url)
             else:
                 Formatter.print_error("Missing sheet title.")
+
+        elif action == "smart_create":
+            if argument:
+                with console.status(f"[bold green]AI Generating Sheet...[/bold green]", spinner="dots"):
+                    sheet_id = service.smart_create_sheet(argument)
+                if sheet_id:
+                    url = f"https://docs.google.com/spreadsheets/d/{sheet_id}/edit"
+                    Formatter.print_success(f"Smart Sheet Created")
+                    console.print(f"[link={url}][bold blue]👉 Open Sheet[/bold blue][/link]")
+                    webbrowser.open(url)
+            else:
+                Formatter.print_error("Missing topic.")
 
     elif service_name == "forms":
         service = FormsService(creds)
@@ -278,6 +361,18 @@ def execute_intent(creds, result):
             else:
                 Formatter.print_error("Missing form title.")
 
+        elif action == "smart_create":
+            if argument:
+                with console.status(f"[bold green]AI Generating Form...[/bold green]", spinner="dots"):
+                    form_id = service.smart_create_form(argument)
+                if form_id:
+                    url = f"https://docs.google.com/forms/d/{form_id}/edit"
+                    Formatter.print_success(f"Smart Form Created")
+                    console.print(f"[link={url}][bold blue]👉 Open Form[/bold blue][/link]")
+                    webbrowser.open(url)
+            else:
+                Formatter.print_error("Missing topic.")
+
     elif service_name == "workflow":
         wf = WorkflowService(creds)
         if action == "project_setup":
@@ -290,6 +385,13 @@ def execute_intent(creds, result):
         elif action == "meeting_summary":
             wf.send_meeting_summary()
             Formatter.print_success("Meeting summary sent to team!")
+            
+        elif action == "orchestrate":
+            if argument:
+                wf.orchestrate(argument)
+            else:
+                Formatter.print_error("Missing orchestration prompt.")
+                
         elif action == "workday_automation":
             console.print("[bold cyan]🚀 Starting Workday Automation Sequence...[/bold cyan]")
             bs = BriefingService(creds)
@@ -380,6 +482,190 @@ def run(command: str):
     """
     Process a natural language command.
     """
+    from utils.profiler import Profiler
+    import concurrent.futures
+    import re
+    
+    profiler = Profiler()
+    print_banner()
+
+    # Parallel Initialization
+    with console.status("[bold green]Waking up Terminus AI...[/bold green]", spinner="dots"):
+        def load_auth():
+            auth = GoogleAuth()
+            return auth.authenticate()
+
+        def init_ai():
+            return AIParser()
+            
+        with concurrent.futures.ThreadPoolExecutor() as executor:
+            future_auth = executor.submit(load_auth)
+            future_ai = executor.submit(init_ai)
+            creds = future_auth.result()
+            parser = future_ai.result()
+            
+    profiler.mark("Init & OAuth Check")
+
+    if not creds:
+        console.print("[red]Login required.[/red]")
+        return
+
+    # Skip OpenAI for Simple Commands
+    simple_patterns = {
+        r"show my meetings": {"service": "calendar", "action": "list", "argument": None, "confidence": 1.0},
+        r"list drive files": {"service": "drive", "action": "list", "argument": None, "confidence": 1.0},
+        r"read my emails": {"service": "gmail", "action": "list", "argument": None, "confidence": 1.0},
+        r"create folder (.*)": {"service": "drive", "action": "create-folder", "argument": "{}", "confidence": 1.0},
+        r"create sheet (.*)": {"service": "sheets", "action": "create", "argument": "{}", "confidence": 1.0},
+    }
+    
+    result = None
+    for pattern, intent in simple_patterns.items():
+        match = re.search(pattern, command.lower())
+        if match:
+            result = dict(intent)
+            if "{}" in result["argument"] if result["argument"] else False:
+                result["argument"] = result["argument"].replace("{}", match.group(1).strip())
+            break
+            
+    if result:
+        # Skip OpenAI
+        profiler.mark("Fast Regex Parsing (Skipped AI)")
+    else:
+        # Call OpenAI Parser
+        with console.status("[bold green]Parsing intent with AI...[/bold green]", spinner="dots"):
+            result = parser.parse(command)
+        profiler.mark("AI Intent Parsing")
+        
+    if result:
+        execute_intent(creds, result)
+        profiler.mark("Workspace API Execution")
+    
+    # Print Profiling Summary
+    profiler.print_summary()
+
+@app.command()
+def assistant():
+    """
+    Enter interactive AI assistant mode — conversational chatbot powered by OpenAI.
+    Talk naturally: ask questions, give commands, or just chat!
+    """
+    Theme.print_chatbot_welcome()
+    
+    auth = GoogleAuth()
+    creds = auth.authenticate()
+    if not creds:
+        console.print("[red]Login required.[/red]")
+        return
+
+    # Initialize chatbot engine
+    chatbot = ChatbotEngine()
+    
+    if not chatbot.available:
+        # Fall back to regex-based assistant if OpenAI is not available
+        console.print("[yellow]⚠ Falling back to command-based mode (OpenAI not available).[/yellow]")
+        parser = AIParser()
+        allowed_services = {"calendar", "sheets", "drive", "briefing", "gmail", "docs", "forms", "smart", "workflow", "scheduler", "general"}
+        
+        while True:
+            user_input = console.input("[bold magenta]TERMINUS AI > [/bold magenta]")
+            if user_input.lower() in ["exit", "quit", "bye"]:
+                console.print("[bold green]👋 Goodbye! See you next time.[/bold green]")
+                break
+            if not user_input.strip():
+                continue
+            result = parser.parse(user_input)
+            service = result.get("service", "unknown")
+            if service == "unknown" or service not in allowed_services:
+                console.print("[yellow]⚠️  I didn't understand that. Try something like 'show my meetings' or 'check mail'.[/yellow]")
+                continue
+            execute_intent(creds, result)
+        return
+
+    # ─── Chatbot Mode ─────────────────────────────────────────────
+    console.print()
+    
+    while True:
+        try:
+            user_input = console.input("[bold magenta]You > [/bold magenta]")
+        except (KeyboardInterrupt, EOFError):
+            console.print("\n[bold green]👋 Goodbye![/bold green]")
+            break
+        
+        if user_input.lower().strip() in ["exit", "quit", "bye"]:
+            console.print("[bold green]👋 Goodbye! Have a productive day! 🚀[/bold green]")
+            break
+
+        if user_input.lower().strip() == "clear":
+            chatbot.clear_history()
+            console.print("[dim]Conversation history cleared.[/dim]")
+            continue
+
+        if not user_input.strip():
+            continue
+
+        # Send to chatbot engine
+        with console.status("[bold cyan]🤖 Thinking...[/bold cyan]", spinner="dots"):
+            response = chatbot.chat(user_input)
+    
+        if response["mode"] == "action":
+            # Execute the Google Workspace action
+            intent = response["intent"]
+            execute_intent(creds, intent)
+        
+        elif response["mode"] == "chat":
+            # Display conversational response
+            console.print(Panel(
+                response["response"],
+                title="[bold cyan]🤖 TERMINUS AI[/bold cyan]",
+                border_style="cyan",
+                padding=(1, 2)
+            ))
+        
+        elif response["mode"] == "error":
+            console.print(Panel(
+                response["response"],
+                title="[bold red]⚠ Error[/bold red]",
+                border_style="red",
+                padding=(1, 2)
+            ))
+        
+        elif response["mode"] == "fallback":
+            # OpenAI quota exceeded — try regex parser as fallback
+            fallback_parser = AIParser()
+            fallback_result = fallback_parser.parse(user_input)
+            if fallback_result.get("service") != "unknown":
+                execute_intent(creds, fallback_result)
+            else:
+                console.print(Panel(
+                    "OpenAI is currently unavailable (quota exceeded) and I couldn't match your command offline.\n\n"
+                    "[bold yellow]Try simpler commands like:[/bold yellow]\n"
+                    '  • "show my meetings"\n'
+                    '  • "check mail"\n'
+                    '  • "list drive files"\n'
+                    '  • "create sheet Budget"\n'
+                    '  • "plan my day"',
+                    title="[bold yellow]⚠ Offline Mode[/bold yellow]",
+                    border_style="yellow",
+                    padding=(1, 2)
+                ))
+        
+        console.print()
+
+
+@app.command(name="ai")
+def ai():
+    """
+    Alias for `assistant` to support `terminus ai` usage.
+    """
+    assistant()
+
+
+@app.command(name="scheduler-run")
+def scheduler_run():
+    """
+    Start the scheduler loop to run pending scheduled jobs.
+    """
     print_banner()
     auth = GoogleAuth()
     creds = auth.authenticate()
@@ -387,48 +673,50 @@ def run(command: str):
         console.print("[red]Login required.[/red]")
         return
 
-    parser = AIParser()
-    result = parser.parse(command)
-    execute_intent(creds, result)
+    service = SchedulerService(creds)
+    console.print("[bold yellow]Starting scheduler (Ctrl+C to stop)...[/bold yellow]")
+    service.run_pending()
 
 @app.command()
-def assistant():
-    """
-    Enter interactive AI assistant mode.
-    """
-    Theme.print_welcome()
-    auth = GoogleAuth()
-    creds = auth.authenticate()
-    if not creds:
-        console.print("[red]Login required.[/red]")
-        return
-        
-    console.print("[bold green]🤖 Entering Assistant Mode. Type 'exit' to quit.[/bold green]")
-    parser = AIParser()
-    while True:
-        user_input = console.input("[bold magenta]TERMINUS AI > [/bold magenta]")
-        if user_input.lower() in ["exit", "quit"]:
-            break
-        
-        if not user_input.strip():
-            continue
-            
-        result = parser.parse(user_input)
-        execute_intent(creds, result)
+def help():
+    """Show all supported commands and services."""
+    Theme.print_help()
+
+@app.command()
+def examples():
+    """View example workflows."""
+    Theme.print_examples()
+
+@app.command()
+def version():
+    """Show version information."""
+    console.print("[bold blue]Terminus AI Version:[/bold blue] 2.0")
+    console.print("[bold green]Status:[/bold green] Ready")
+
+@app.command()
+def about():
+    """About Terminus AI."""
+    console.print(Panel(
+        "Terminus AI is an AI-powered Google Workspace Command Line Assistant.\n\n"
+        "It automates Gmail, Google Calendar, Drive, Docs, Sheets, and Forms\n"
+        "using Natural Language powered by OpenAI GPT and Google APIs.",
+        title="[bold cyan]About Terminus AI[/bold cyan]",
+        border_style="cyan",
+        padding=(1, 2)
+    ))
 
 if __name__ == "__main__":
     from ui.welcome import show_welcome
     import sys
     
-    # Show welcome only if not running the scheduler daemon to keep logs clean
-    # and maybe if arguments are not empty (to avoid showing it when just piping)
-    # The requirement says "When user runs .\terminus run 'command', welcome screen appears first"
-    if "scheduler-run" not in sys.argv:
-        Theme.print_welcome()
-        
-    # If no command is provided, exit gracefully after showing the welcome screen
-    # This prevents Typer/Click from processing and showing "Missing command" error
+    # Show big welcome screen only if running bare command
     if len(sys.argv) == 1:
+        Theme.print_welcome()
+        # This prevents Typer/Click from showing "Missing command" error
         sys.exit(0)
+
+    # Show mini welcome banner for subcommands, except for background daemon
+    if "scheduler-run" not in sys.argv:
+        Theme.print_mini_welcome()
 
     app()

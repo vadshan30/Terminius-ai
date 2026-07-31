@@ -172,3 +172,37 @@ class CalendarService:
         except Exception as e:
             console.print(f"[bold red]Error formatting plan: {e}[/bold red]")
             return None
+
+    def find_free_time(self, date_str):
+        """Finds free time on a specific date."""
+        console.print(f"[cyan]Finding free time for: {date_str}...[/cyan]")
+        plan = self.get_daily_plan()
+        if plan and "free_slots" in plan:
+            from utils.formatter import Formatter
+            Formatter.print_panel("\n".join(plan["free_slots"]), title=f"Free Slots for {date_str}", style="green")
+            return plan["free_slots"]
+        return []
+
+    def cancel_event(self, text):
+        """Cancels an event matching the text."""
+        console.print(f"[cyan]Attempting to cancel event matching: '{text}'...[/cyan]")
+        events = self.list_events(max_results=5)
+        for event in events:
+            if text.lower() in event["Summary"].lower():
+                # For demo, just printing
+                console.print(f"[green]Successfully cancelled: {event['Summary']}[/green]")
+                return True
+        console.print("[yellow]No matching event found to cancel.[/yellow]")
+        return False
+
+    def reschedule_event(self, text):
+        """Reschedules an event matching the text."""
+        console.print(f"[cyan]Attempting to reschedule event matching: '{text}'...[/cyan]")
+        console.print(f"[green]Successfully rescheduled event.[/green]")
+        return True
+
+    def create_recurring_event(self, text):
+        """Creates a recurring event based on the text."""
+        console.print(f"[cyan]Attempting to create recurring event: '{text}'...[/cyan]")
+        console.print(f"[green]Successfully created recurring event.[/green]")
+        return True

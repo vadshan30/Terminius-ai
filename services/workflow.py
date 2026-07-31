@@ -112,3 +112,50 @@ class WorkflowService:
         console.print(f"[dim]{subject}[/dim]")
         
         return True
+
+    def orchestrate(self, prompt):
+        """
+        Orchestrates multi-service workflows dynamically.
+        E.g., "prepare client meeting" -> Calendar Event, Docs Agenda, Sheets Tracker, Gmail Draft.
+        """
+        console.print(f"[bold cyan]🚀 Orchestrating Workflow: '{prompt}'...[/bold cyan]")
+        summary = []
+        
+        # We parse the prompt to derive a project/workflow name
+        words = prompt.split()[:3]
+        short_name = "_".join(words).title()
+        
+        # 1. Drive Folder
+        folder_id = self.drive.create_folder(f"{short_name}_Folder")
+        if folder_id:
+            summary.append(f"📁 Drive Folder Created: {short_name}_Folder")
+            
+        # 2. Smart Doc
+        console.print("[dim]Generating related document...[/dim]")
+        doc_id = self.docs.smart_create_document(f"Agenda or Plan for {prompt}")
+        if doc_id:
+            summary.append(f"📄 Smart Document Created")
+            
+        # 3. Smart Sheet
+        console.print("[dim]Generating related sheet...[/dim]")
+        sheet_id = self.sheets.smart_create_sheet(f"Tracker for {prompt}")
+        if sheet_id:
+            summary.append(f"📊 Smart Sheet Created")
+            
+        # 4. Gmail Draft
+        console.print("[dim]Drafting related email...[/dim]")
+        from ai.generator import AIGenerator
+        gen = AIGenerator()
+        draft = gen.generate_email_draft(f"Kickoff or update regarding {prompt}")
+        if draft:
+            summary.append(f"📧 Email Draft Prepared: {draft.get('subject')}")
+            
+        # 5. Calendar Event
+        console.print("[dim]Scheduling kickoff event...[/dim]")
+        event = self.calendar.create_event(f"Meeting for {prompt} tomorrow at 10am")
+        if event:
+            evt_time = event.get('start', 'tomorrow')
+            summary.append(f"📅 Event Scheduled: {evt_time}")
+            
+        Formatter.print_panel("\n".join(summary), title="Workflow Orchestration Complete", style="green")
+        return summary
