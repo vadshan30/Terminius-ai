@@ -2,313 +2,276 @@
 
 > **Your Intelligent AI Productivity Assistant for Google Workspace**
 
-[![Python](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/)
-[![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey.svg)]()
-[![OpenAI](https://img.shields.io/badge/OpenAI-Integrated-412991.svg)](https://openai.com/)
-[![Google Workspace](https://img.shields.io/badge/Google-Workspace-4285F4.svg)](https://workspace.google.com/)
-[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](http://makeapullrequest.com)
-[![Made with Love](https://img.shields.io/badge/Made%20with-❤️-red.svg)]()
+<div align="center">
 
----
+[![Python](https://img.shields.io/badge/Python-3.10%2B-blue?style=for-the-badge\&logo=python\&logoColor=white)](https://www.python.org/)
+[![OpenAI](https://img.shields.io/badge/OpenAI-Integrated-412991?style=for-the-badge\&logo=openai\&logoColor=white)](https://openai.com/)
+[![Google Workspace](https://img.shields.io/badge/Google-Workspace-4285F4?style=for-the-badge\&logo=google\&logoColor=white)](https://workspace.google.com/)
+[![License](https://img.shields.io/badge/License-MIT-success?style=for-the-badge)](LICENSE)
+[![Platform](https://img.shields.io/badge/Platform-Windows%20|%20Linux%20|%20macOS-lightgrey?style=for-the-badge)]()
+[![PRs Welcome](https://img.shields.io/badge/PRs-Welcome-brightgreen?style=for-the-badge)](http://makeapullrequest.com)
+[![Made with Love](https://img.shields.io/badge/Made%20with-❤️-red?style=for-the-badge)]()
 
-## 📌 Table of Contents
-
-- [Overview](#-overview)
-- [Features](#-features)
-- [Architecture](#-project-architecture)
-- [Tech Stack](#-tech-stack)
-- [Installation](#-installation)
-- [Environment Variables](#-environment-variables)
-- [Google Authentication](#-google-authentication)
-- [Running the Application](#-running-the-application)
-- [Example Commands](#-example-commands)
-- [Project Modules](#-project-modules)
-- [Testing](#-testing)
-- [Future Improvements](#-future-improvements)
-- [Security](#-security)
-- [Contributing](#-contributing)
-- [License](#-license)
-- [Author](#-author)
-- [Support](#-support)
+</div>
 
 ---
 
 ## 📌 Overview
 
-**Terminus AI** is an AI-powered command-line productivity assistant that enables users to interact with Google Workspace services using natural language.
+**Terminus AI** is an AI-powered command-line productivity assistant that helps users manage **Google Workspace** using natural language commands.
 
-Instead of navigating through multiple applications manually, users can simply type commands such as:
+Instead of manually opening multiple Google applications, simply type commands like:
 
-- ✨ "Create a meeting tomorrow at 3 PM."
-- 📧 "Send an email to John."
-- 📄 "Create a Google Doc about AI."
-- 📊 "Add a row to my spreadsheet."
-- 🤖 "Generate professional content."
-- 📝 "Summarize this document."
+* 📅 Create a meeting tomorrow at 3 PM
+* 📧 Send an email to John
+* 📄 Create a Google Doc about AI
+* 📊 Add a row to my spreadsheet
+* 🤖 Generate professional content
+* 📝 Summarize this document
 
-Terminus AI understands user intent using AI-powered language processing while also supporting rule-based parsing for reliable offline execution.
-
-The project combines AI capabilities with Google APIs to provide an intelligent personal productivity assistant.
+Terminus AI combines **OpenAI** with **Google Workspace APIs** to automate everyday productivity tasks through an intuitive command-line interface.
 
 ---
 
 ## ✨ Features
 
 ### 🤖 AI Features
-- Natural Language Command Parsing
-- OpenAI Integration
-- Intelligent Prompt Understanding
-- AI Content Generation
-- Smart Intent Detection
-- Context-Based Responses
-- Fallback Rule-Based Parser
-- Future Ready Architecture
 
-### 📅 Google Calendar
-- Create Events
-- Update Events
-- Delete Events
-- List Upcoming Events
-- Check Schedule
-- Search Events
+* Natural Language Command Parsing
+* OpenAI Integration
+* AI Content Generation
+* Smart Intent Detection
+* Intelligent Prompt Understanding
+* Rule-Based Fallback Parser
 
-### 📧 Gmail
-- Send Emails
-- Read Emails
-- Search Inbox
-- List Recent Emails
-- Email Automation
+### 📅 Google Workspace
 
-### 📄 Google Docs
-- Create Documents
-- Edit Documents
-- Read Documents
-- Search Documents
+* Google Calendar Automation
+* Gmail Management
+* Google Docs Operations
+* Google Sheets Automation
+* Google Forms Support
+* Google Drive Integration
 
-### 📊 Google Sheets
-- Create Spreadsheet
-- Append Rows
-- Read Data
-- Update Spreadsheet
+### ⚡ Productivity
 
-### 📋 Google Forms
-- Create Forms
-- Manage Forms
-- AI Assisted Form Generation
-
-### ☁️ Google Drive
-- Search Files
-- List Files
-- Manage Documents
-
-### 🧠 Productivity
-- Workflow Automation
-- Command History
-- AI Assisted Responses
-- Rich Terminal UI
-- Error Handling
-- Intelligent Parsing
-- Performance Profiling
+* Workflow Automation
+* Rich Terminal Interface
+* Performance Profiling
+* Error Handling
+* Modular Architecture
 
 ---
 
-## 🏗️ Project Architecture
+## 🏗️ Project Structure
+
+```text
 terminus-ai/
 │
 ├── ai/
-│   ├── chatbot.py          # Conversational AI handler
-│   ├── generator.py        # Content generation
-│   ├── openai_parser.py    # OpenAI integration
-│   └── parser.py           # Rule-based parser
-│
 ├── auth/
-│   └── auth.py             # Google OAuth authentication
-│
 ├── core/
-│   ├── config.py           # Configuration management
-│   └── state.py            # Application state
-│
 ├── services/
-│   ├── calendar.py         # Google Calendar operations
-│   ├── docs.py             # Google Docs operations
-│   ├── drive.py            # Google Drive operations
-│   ├── forms.py            # Google Forms operations
-│   ├── gmail.py            # Gmail operations
-│   ├── sheets.py           # Google Sheets operations
-│   └── workflow.py         # Workflow automation
-│
 ├── ui/
-│   └── theme.py            # Terminal UI theme
-│
 ├── utils/
-│   └── profiler.py         # Performance monitoring
 │
-├── main.py                 # Application entry point
-├── requirements.txt        # Python dependencies
-├── .env.example            # Environment variables template
-└── README.md              # Project documentation
+├── main.py
+├── requirements.txt
+├── .env.example
+└── README.md
+```
 
 ---
 
 ## ⚙️ Tech Stack
 
-### Programming Language
-- Python 3.10+
-
-### AI & Machine Learning
-- OpenAI API
-- Prompt Engineering
-- Natural Language Processing
-
-### Google APIs
-- Google Calendar API
-- Gmail API
-- Google Docs API
-- Google Sheets API
-- Google Drive API
-- Google Forms API
-
-### Libraries & Tools
-- Rich - Terminal UI enhancement
-- Google API Python Client
-- Google Auth OAuth
-- Requests
-- Python Dotenv
+| Category    | Technologies                                             |
+| ----------- | -------------------------------------------------------- |
+| Language    | Python 3.10+                                             |
+| AI          | OpenAI API, Prompt Engineering                           |
+| Google APIs | Calendar, Gmail, Docs, Sheets, Drive, Forms              |
+| Libraries   | Rich, Google API Client, OAuth2, Requests, python-dotenv |
 
 ---
 
 ## 🚀 Installation
 
-### Step 1: Clone Repository
+### Clone Repository
 
 ```bash
 git clone https://github.com/vadshan30/Terminius-ai.git
 cd Terminius-ai
+```
 
-Step 2: Create Virtual Environment
-Windows
+### Create Virtual Environment
 
+**Windows**
+
+```bash
 python -m venv venv
 venv\Scripts\activate
+```
 
-Linux/macOS
+**Linux / macOS**
 
+```bash
 python3 -m venv venv
 source venv/bin/activate
+```
 
-Step 3: Install Requirements
+### Install Dependencies
 
+```bash
 pip install -r requirements.txt
+```
 
-🔑 Environment Variables
-Create a .env file in the project root:
+---
+
+## 🔑 Environment Variables
+
+Create a `.env` file:
+
+```env
 OPENAI_API_KEY=your_openai_api_key_here
+```
 
-🔐 Google Authentication
-Go to Google Cloud Console
+> **Never commit your `.env` file to GitHub.**
 
-Create a new project or select existing
+---
 
-Enable required Google APIs:
+## 🔐 Google Authentication
 
-Google Calendar API
+1. Create a Google Cloud Project.
+2. Enable the required Google APIs.
+3. Create OAuth 2.0 credentials.
+4. Download `credentials.json`.
+5. Place it in the project root.
+6. Run the application.
+7. Complete the OAuth login.
 
-Gmail API
+`token.json` will be generated automatically after successful authentication.
 
-Google Docs API
+---
 
-Google Sheets API
+## ▶️ Run the Application
 
-Google Drive API
-
-Google Forms API
-
-Create OAuth 2.0 credentials
-
-Download credentials.json
-
-Place it in the project root
-
-Run the application
-
-Complete OAuth authentication
-
-A token.json file will be generated automatically after successful login.
-
-🔒 Note: credentials.json, token.json, and config.json are excluded from Git for security.
-
-▶️ Running the Application
+```bash
 python main.py
+```
 
-💬 Example Commands
-📅 Calendar Commands
+---
+
+## 💬 Example Commands
+
+### 📅 Calendar
+
+```text
 Create a meeting tomorrow at 4 PM
 Show today's schedule
 Delete tomorrow's meeting
-List upcoming events
-Schedule a team meeting on Friday at 2 PM
+```
 
-📧 Gmail Commands
+### 📧 Gmail
+
+```text
 Send an email to Alice
 Check my inbox
 List unread emails
-Search for emails from John
-Read latest email
+```
 
-📄 Google Docs Commands
+### 📄 Google Docs
+
+```text
 Create a document about Artificial Intelligence
 Open project report
-Edit my document
-Search for documents about AI
+```
 
-📊 Google Sheets Commands
+### 📊 Google Sheets
+
+```text
 Create a spreadsheet named Budget
 Append sales data
-Read spreadsheet data
-Update inventory sheet
+```
 
-🤖 AI Commands
+### 🤖 AI
+
+```text
 Generate a professional email
 Summarize this text
 Explain Machine Learning
-Write a blog post about AI
-Brainstorm project ideas
+```
 
-🧪 Testing
-Run individual test files:
+---
+
+## 🧪 Testing
+
+```bash
 python test_chatbot.py
 python test_parser.py
 python test_patterns.py
+```
 
-🤝 Contributing
-Contributions are welcome! Here's how you can help:
+---
 
-Fork the repository
-Create a new branch (git checkout -b feature/amazing-feature)
-Commit your changes (git commit -m 'Add amazing feature')
-Push to the branch (git push origin feature/amazing-feature)
-Open a Pull Request
-Contribution Guidelines
-Follow PEP 8 style guide
-Write descriptive commit messages
-Add tests for new features
-Update documentation
-Ensure all tests pass
-📄 License
-This project is licensed under the MIT License - see the LICENSE file for details.
-👨‍💻 Author
-SRI VADSHAN J
-B.Tech – Artificial Intelligence & Data Science
+## 🔒 Security
 
-GitHub:[ @vadshan30](https://github.com/vadshan30)
-LinkedIn:https://www.linkedin.com/in/sri-vadshan-47a84a327
+* Environment variables stored in `.env`
+* OAuth Authentication
+* Secure Token Storage
+* `.env` excluded from Git
+* `credentials.json` excluded from Git
+* `token.json` excluded from Git
+* `config.json` excluded from Git
 
-⭐ Support
-If you found this project useful, please consider:
+---
 
-⭐ Star the repository
-🍴 Fork the repository
-🛠️ Contribute new features
-🐞 Report issues
-📝 Share your feedback
+## 🤝 Contributing
+
+Contributions are welcome!
+
+```bash
+git checkout -b feature/amazing-feature
+git commit -m "Add amazing feature"
+git push origin feature/amazing-feature
+```
+
+Then open a Pull Request.
+
+---
+
+## 📄 License
+
+This project is licensed under the **MIT License**.
+
+---
+
+## 👨‍💻 Author
+
+**SRI VADSHAN J**
+
+**B.Tech – Artificial Intelligence & Data Science**
+
+* 🐙 GitHub: https://github.com/vadshan30
+* 💼 LinkedIn: https://www.linkedin.com/in/sri-vadshan-47a84a327
+
+---
+
+## ⭐ Support
+
+If you found this project useful:
+
+* ⭐ Star this repository
+* 🍴 Fork the repository
+* 🛠️ Contribute new features
+* 🐞 Report issues
+* 💡 Share your feedback
+
+---
+
+<div align="center">
+
+### ⭐ If you like this project, don't forget to Star the repository!
+
+**Made with ❤️ by Sri Vadshan**
+
+</div>
