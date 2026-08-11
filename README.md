@@ -135,8 +135,6 @@ Create a `.env` file:
 OPENAI_API_KEY=your_openai_api_key_here
 ```
 
-> **Never commit your `.env` file to GitHub.**
-
 ---
 
 ## 🔐 Google Authentication
